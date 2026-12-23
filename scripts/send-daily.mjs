@@ -6,7 +6,7 @@ let stage = "checking required secrets";
 async function main() {
   const force = process.env.FORCE_SEND === "1";
   if (!force && !inDeliveryWindow(pragueClock())) {
-    console.log("Outside 10:17–11:29 Europe/Prague.");
+    console.log("Outside 19:00–19:59 Europe/Prague.");
     return;
   }
   for (const name of [

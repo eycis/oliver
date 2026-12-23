@@ -18,10 +18,10 @@ CSV exportuj v UTF-8 s čárkou jako oddělovačem. Uvozovky uvnitř hodnot se z
 
 ## Jak to funguje
 
-Job v okně 10:17–11:29 českého času zavolá databázovou funkci `pick_daily_message`. Pokud už pro dnešek existuje vzkaz, použije jej. Jinak náhodně vybere jeden řádek s `delivery_date IS NULL` a atomicky mu zapíše dnešní datum. Opakované i souběžné spuštění tedy nezvolí další vzkaz. Každý telefon vidí stejný výběr.
+Job naplánovaný na 19:00 českého času zavolá databázovou funkci `pick_daily_message`. Pokud už pro dnešek existuje vzkaz, použije jej. Jinak náhodně vybere jeden řádek s `delivery_date IS NULL` a atomicky mu zapíše dnešní datum. Opakované i souběžné spuštění tedy nezvolí další vzkaz. Každý telefon vidí stejný výběr.
 
 Datum zveřejnění je zobrazené nad vzkazem včetně roku. Není to potvrzení přečtení ani doručení oznámení. Při neúspěšném push se výběr nemění a další job zkouší oznámení znovu. Pokud je zásoba prázdná, nic se neposílá a aplikace nechá poslední zveřejněný vzkaz. Ruční spuštění vždy přeskočí kontrolu času a odešle oznámení znovu i při opakovaném testu dnešního vzkazu. Lokální ukázka náhodný serverový výběr nesimuluje.
 
 Vyplněné CSV obsahuje soukromé texty; nepublikuj je do veřejného repozitáře. Po nastavení ověř dva běhy jobu v jednom dni: musí vrátit stejný vzkaz a stejné datum. Další den má být vybraný jiný dosud nepoužitý řádek. Zkontroluj také, že účet příjemce nemůže načíst řádky s NULL ani s budoucím datem.
 
-Pro přístup přes soukromé odkazy a upozornění Firebase postupuj podle aktuálního README. Pokud už máš vzkazy importované, použij migraci `20261117_private_links_fcm.sql`; data znovu neimportuj. SMTP ani Auth účty nejsou potřeba. Denní automatické doručení probíhá v okně 10:17–11:29 českého času.
+Pro přístup přes soukromé odkazy a upozornění Firebase postupuj podle aktuálního README. Pokud už máš vzkazy importované, použij migraci `20261117_private_links_fcm.sql`; data znovu neimportuj. SMTP ani Auth účty nejsou potřeba. Další pokusy v 19:15, 19:30 a 19:45 vynechají zařízení, u kterých už je odeslání zaznamenané.

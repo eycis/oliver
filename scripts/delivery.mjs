@@ -18,9 +18,8 @@ export function pragueClock(now = new Date()) {
     minute: Number(parts.minute),
   };
 }
-export function inDeliveryWindow({ hour, minute }) {
-  const time = hour * 60 + minute;
-  return time >= 10 * 60 + 17 && time <= 11 * 60 + 29;
+export function inDeliveryWindow({ hour }) {
+  return hour === 19;
 }
 export async function deliverMessages({
   db,
