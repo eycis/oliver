@@ -61,32 +61,41 @@ function PixelFlower() {
     </svg>
   );
 }
-function PixelPothos({ side }: { side: "left" | "right" }) {
-  const leaves = [
-    { x: 2, y: 5, flip: false }, { x: 15, y: 22, flip: true },
-    { x: 1, y: 42, flip: false }, { x: 14, y: 61, flip: true },
-    { x: 4, y: 83, flip: false }, { x: 12, y: 103, flip: true },
-  ];
+function PixelPothos() {
   return (
-    <svg className={`pixel-pothos pothos-${side}`} viewBox="0 0 28 122"
+    <svg className="pixel-pothos" viewBox="0 0 36 102"
       aria-hidden="true" focusable="false" shapeRendering="crispEdges">
       <path fill="none" stroke="#647d52" strokeWidth="2"
-        d="M15 0v12h-3v20h3v21h-3v20h4v22h-3v22" />
-      <path fill="none" stroke="#819668" d="M16 0v12M14 33v19M15 74v20" />
-      {leaves.map(({ x, y, flip }, index) => (
-        <g key={index} transform={`translate(${x} ${y})`}>
-          <g className="pothos-leaf">
-            <g transform={flip ? "translate(12 0) scale(-1 1)" : undefined}>
-              <path fill="#526b47"
-                d="M1 0h4v1h1v1h1V1h3v1h2v7h-1v3h-1v3H8v2H6v-1H4v-2H3v-2H2V9H1V6H0V2h1z" />
-              <path fill={index % 2 ? "#8fa66b" : "#a1b67b"}
-                d="M2 2h3v2h2V3h3v5H9v4H8v3H6v-2H4v-3H3V7H2z" />
-              <path fill="#d5d49a" d="M3 3h2v3h1v3h1v3H6V9H4V6H3zM8 4h1v3H8z" />
-              <path fill="#6d8756" d="M7 5h1v5H7v3H6V9h1z" />
-            </g>
+        d="M18 29V13h-5V7m5 12h7v-8m-7 12H8v8H5v7" />
+      <g className="pothos-leaf">
+        <path fill="#526b47" d="M5 4h4v2h2V4h4v2h2v6h-2v3h-2v3h-2v-2H8v-3H6v-3H4V6h1z" />
+        <path fill="#a1b67b" d="M6 6h3v2h3V6h2v6h-2v3h-2v-3H8V9H6z" />
+        <path fill="#d5d49a" d="M7 6h2v3h2v4H9v-3H7z" />
+      </g>
+      <g className="pothos-leaf">
+        <path fill="#526b47" d="M22 9h3v2h2V9h4v2h2v5h-2v3h-2v3h-2v-2h-3v-3h-2v-3h-1v-3h1z" />
+        <path fill="#8fa66b" d="M23 11h2v2h3v-2h2v5h-2v3h-2v-3h-2v-3h-1z" />
+        <path fill="#d5d49a" d="M24 11h1v3h2v3h-2v-2h-1z" />
+      </g>
+      <path fill="none" stroke="#647d52" strokeWidth="2"
+        d="M24 25h7v22h-3v16h3v16h-3v16" />
+      {[{ x: 20, y: 44 }, { x: 25, y: 61 }, { x: 20, y: 79 }].map(({ x, y }) => (
+        <g key={y} transform={`translate(${x} ${y})`}>
+          <g className="pothos-leaf pothos-trailing-leaf">
+            <path fill="#526b47" d="M1 0h3v1h2V0h3v2h1v5H8v3H6v3H4v-2H2V8H1V5H0V2h1z" />
+            <path fill="#a1b67b" d="M2 2h2v2h3V2h1v4H6v4H4V7H3V4H2z" />
+            <path fill="#d5d49a" d="M2 2h2v3h1v3H4V6H3V4H2z" />
           </g>
         </g>
       ))}
+      <path fill="#644333" d="M10 26h18v5h-2v10H12V31h-2z" />
+      <path fill="#a56c48" d="M13 30h12v9H13z" />
+      <path fill="#c28b61" d="M11 27h16v3H11zM14 31h3v6h-3z" />
+      <path fill="#805036" d="M23 31h2v8h-2z" />
+      <g className="pothos-leaf">
+        <path fill="#526b47" d="M2 28h3v1h2v-1h3v5H8v3H6v3H4v-2H2v-4H1v-4h1z" />
+        <path fill="#a1b67b" d="M3 30h2v2h3v1H6v3H4v-3H3z" />
+      </g>
     </svg>
   );
 }
@@ -337,8 +346,7 @@ export default function App() {
                       </time>
                     </div>
                     <article className="letter" aria-labelledby="letter-title">
-                      <PixelPothos side="left" />
-                      <PixelPothos side="right" />
+                      <PixelPothos />
                       <div className="window-titlebar">
                         <svg className="mail-icon" viewBox="0 0 24 20" aria-hidden="true" shapeRendering="crispEdges">
                           <path fill="#fff5dd" stroke="#693f53" strokeWidth="2" d="M1 3h22v16H1z" />
@@ -438,7 +446,8 @@ export default function App() {
                     </section>
                   </>
                 ) : (
-                  <div className="empty panel">
+                  <div className="empty panel waiting-letter">
+                    <PixelPothos />
                     <Mail />
                     <h2>První radost je teprve na cestě</h2>
                     <p>Až přijde jeho den, najdeš ho právě tady.</p>
@@ -486,8 +495,7 @@ export default function App() {
             <PixelHeart small />
             <h3>můžeš si mě přidat na plochu ;)</h3>
             <p>
-              Na Androidu otevři web v Chrome. V nabídce ⋮ vyber „Přidat na
-              plochu“ nebo „Nainstalovat aplikaci“.
+              v prohlížeči vyber - „Přidat na plochu“ nebo „Nainstalovat aplikaci“.
             </p>
             {(
               <button
@@ -495,7 +503,7 @@ export default function App() {
                 disabled={busy}
                 onClick={() => void enablePush()}
               >
-                <Bell size={17} /> posílej mi upozornění
+                <Bell size={17} /> chci se stát straníkem komunistické strany
               </button>
             )}
             {demo && (

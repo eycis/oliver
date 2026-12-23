@@ -81,7 +81,7 @@ Přijetí zprávy FCM negarantuje její zobrazení telefonem. Při pádu mezi od
 
 1. Nasaď aktuální kód. Oliver otevře společnou adresu webu v podporovaném prohlížeči na HTTPS.
 2. V menu zvolí „posílej mi upozornění“ a povolí oznámení. V Supabase se objeví řádek `fcm_tokens`.
-3. GitHub → Actions → Daily love letter → Run workflow → `force_send = true`. To vybere dnešní vzkaz i mimo časové okno a odešle oznámení. Další ruční test pošle stejné dnešní oznámení znovu, nevybere jiný vzkaz.
+3. GitHub → Actions → Daily love letter → Run workflow. Ruční spuštění ihned vybere dnešní vzkaz i mimo časové okno a odešle oznámení na všechna registrovaná zařízení. Další ruční test pošle stejné dnešní oznámení znovu, nevybere jiný vzkaz.
 4. Vyzkoušej oznámení se zavřeným webem i s otevřenou aplikací. Jedno odeslání má vyvolat jedno oznámení. Otevření má ukázat stejný vzkaz a jeho datum.
 5. Ty otevři stejnou adresu a přidej komentář; na jeho telefonu se načte do 30 sekund. Oba můžete zapnout upozornění na svých telefonech.
 6. Nakonec lze web přidat na plochu z nabídky prohlížeče. Pokud už měl telefon starý Web Push odběr, musí tlačítkem zaregistrovat nový Firebase odběr.

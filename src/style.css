@@ -994,29 +994,32 @@ body {
   .primary:hover:not(:disabled) { background: #f4deea; }
 }
 
-/* Pothos stays on the frame, away from the letter and its controls. */
+/* A small pot sits on the upper-right edge of either card. */
 .pixel-pothos {
   position: absolute;
-  width: 34px;
-  height: auto;
+  width: 42px;
+  height: 119px;
+  right: -4px;
+  top: -48px;
   pointer-events: none;
   user-select: none;
   z-index: 2;
   image-rendering: pixelated;
 }
-.pothos-left { left: -12px; top: 39px; }
-.pothos-right { right: -12px; bottom: 7px; transform: scaleX(-1); }
-.pothos-leaf { transform-origin: 6px 2px; }
+.pothos-leaf { transform-origin: 18px 26px; }
 @keyframes pothos-sway {
   0%, 100% { transform: rotate(-3deg); }
   50% { transform: rotate(3deg); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .pothos-leaf { animation: pothos-sway 5s ease-in-out infinite; }
-  .pothos-right .pothos-leaf { animation-delay: -2.5s; }
 }
-@media (max-width: 360px) {
-  .pixel-pothos { width: 28px; }
-  .pothos-left { left: -9px; }
-  .pothos-right { right: -9px; }
+.section-label { padding-right: 46px; }
+.waiting-letter {
+  position: relative;
+  min-height: 210px;
+  padding-inline: 30px;
+  margin-top: 42px;
 }
+
+.pothos-trailing-leaf { transform-origin: 5px 1px; }
