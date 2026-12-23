@@ -28,8 +28,8 @@ if (__FIREBASE_CONFIG__.projectId) {
   const messaging = getMessaging(initializeApp(__FIREBASE_CONFIG__));
   // Data-only payload avoids the automatic second notification from Firebase.
   onBackgroundMessage(messaging, (payload) =>
-    self.registration.showNotification("Srdíčková pošta ♡", {
-      body: "Čeká na tebe nový vzkaz.",
+    self.registration.showNotification("přečti si mě", {
+      body: "hned.",
       icon: new URL("icon-192.png", self.registration.scope).href,
       badge: new URL("icon-192.png", self.registration.scope).href,
       tag: payload.data?.tag || "daily-love",

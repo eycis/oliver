@@ -9,7 +9,8 @@
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --test scripts/*.test.mjs",
     "send:daily": "node scripts/send-daily.mjs",
-    "links:create": "node scripts/create-links.mjs"
+    "links:create": "node scripts/create-links.mjs",
+    "test:push": "node --env-file-if-exists=.env scripts/test-push.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.0",

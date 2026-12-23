@@ -1,3 +1,4 @@
+import { commentPrefix, readComment } from "./commentAuthor";
 import { callPublic, type Snapshot } from "./access";
 import { useEffect, useRef, useState } from "react";
 import { Bell, Check, Mail, X } from "lucide-react";
@@ -119,6 +120,16 @@ function PixelIcon({ kind }: { kind: "menu" | "send" }) {
     </svg>
   );
 }
+function CommentText({ body }: { body: string }) {
+  const { author, text } = readComment(body);
+  return (
+    <>
+      <strong>{author ?? "Anonym"}</strong>
+      <p>{text}</p>
+    </>
+  );
+}
+
 export default function App() {
   const dialogRef = useRef<HTMLElement>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -136,19 +147,27 @@ export default function App() {
       return "";
     }
   });
-  const [storageError, setStorageError] = useState(false);
-  function updateName(value: string) {
-    setName(value);
+  const [draftName, setDraftName] = useState(name);
+  const [nameStatus, setNameStatus] = useState("");
+  function saveName(event: React.FormEvent) {
+    event.preventDefault();
+    const value = clean(draftName);
     try {
-      if (value.trim()) localStorage.setItem("love-comment-name", value.trim());
+      if (value) localStorage.setItem("love-comment-name", value);
       else localStorage.removeItem("love-comment-name");
-      setStorageError(false);
+      setName(value);
+      setDraftName(value);
+      setNameStatus(value ? "Jméno uloženo." : "Jméno odstraněno.");
     } catch {
-      setStorageError(true);
+      setNameStatus("Jméno se nepodařilo uložit do prohlížeče.");
     }
   }
-  const author = clean(name);
-  const prefix = author ? `${author}: ` : "";
+  function openSettings() {
+    setDraftName(name);
+    setNameStatus("");
+    setModal("settings");
+  }
+  const prefix = commentPrefix(name);
   const commentLimit = 280 - prefix.length;
   const demo = !db;
   useEffect(() => {
@@ -341,7 +360,7 @@ export default function App() {
         <button
           className="icon-button"
           aria-label="Menu"
-          onClick={() => setModal("settings")}
+          onClick={openSettings}
         >
           <PixelIcon kind="menu" />
         </button>
@@ -416,10 +435,13 @@ export default function App() {
                               <PixelHeart small />
                             </span>
                             <div>
-                              <p>{c.body}</p>
+                              <CommentText body={c.body} />
                             </div>
                           </div>
                         ))}
+                      <button className="comment-author" type="button" onClick={openSettings}>
+                        {name ? `Píšeš jako ${name}` : "Píšeš anonymně · Nastavit jméno"}
+                      </button>
                       <form className="comment-form" onSubmit={addComment}>
                         <input
                           aria-label="Komentář"
@@ -490,21 +512,27 @@ export default function App() {
               <X />
             </button>
             <PixelHeart small />
-            <label className="comment-name">
-              Jméno u komentářů
-              <input
-                placeholder="Bez jména"
-                maxLength={32}
-                value={name}
-                onChange={(e) => updateName(e.target.value)}
-              />
-            </label>
-            <p className="setting-note">
-              {storageError
-                ? "Jméno se nepodařilo uložit do prohlížeče."
-                : "Jméno se automaticky ukládá v tomto prohlížeči."}
-              {" "}Uvidí ho všichni u tvých nových komentářů.
-            </p>
+            <form className="comment-name" onSubmit={saveName}>
+              <label htmlFor="comment-name">Jméno u komentářů</label>
+              <div className="name-field">
+                <input
+                  id="comment-name"
+                  placeholder="Bez jména"
+                  maxLength={32}
+                  value={draftName}
+                  onChange={(e) => {
+                    setDraftName(e.target.value);
+                    setNameStatus("");
+                  }}
+                />
+                <button className="primary" type="submit">
+                  <Check size={16} aria-hidden="true" /> Uložit
+                </button>
+              </div>
+              <p className="setting-note" role="status">
+                {nameStatus || "abysme věděli kdo píše komentáře ;)"}
+              </p>
+            </form>
             <h3>můžeš si mě přidat na plochu ;)</h3>
             <p>
               v prohlížeči vyber - „Přidat na plochu“ nebo „Nainstalovat aplikaci“.

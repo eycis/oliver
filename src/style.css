@@ -246,12 +246,11 @@ select:focus-visible {
   flex: 1;
 }
 .comment strong {
-  font-size: 12px;
-  font-weight: 700;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
+  display: block;
+  margin-bottom: 4px;
+  font-size: 16px;
+  color: #874362;
+  overflow-wrap: anywhere;
 }
 .comment time {
   font-size: 10px;
@@ -882,6 +881,21 @@ body {
 /* Pixel lettering needs enough room to keep Czech accents legible. */
 .letter-content > p { font-size: 19px; line-height: 1.55; }
 .comment-name { display: grid; gap: 8px; margin-top: 16px; color: #683e54; }
+.name-field { position: relative; }
+.name-field input { margin: 0; padding: 14px 104px 14px 12px; border-color: #bd93a8; }
+.name-field .primary {
+  position: absolute;
+  inset: 4px 4px 4px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 92px;
+  padding: 0;
+  font-size: 14px;
+  box-shadow: none;
+}
+.comment-name .setting-note { margin: 0; font-size: 13px; }
 .section-label { font-size: 14px; }
 .comment p, .comment-form input { font-size: 18px; }
 .comment-form input::placeholder { font-size: 16px; }
@@ -971,3 +985,17 @@ body {
 }
 
 .pothos-trailing-leaf { transform-origin: 5px 1px; }
+
+.comment-author {
+  display: block;
+  max-width: 100%;
+  padding: 6px 5px 10px;
+  background: transparent;
+  border: 0;
+  color: #683e54;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

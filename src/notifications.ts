@@ -70,8 +70,8 @@ export async function startNotifications(): Promise<() => void> {
   return onMessage(messaging(), async (payload) => {
     if (Notification.permission !== "granted") return;
     const registration = await navigator.serviceWorker.ready;
-    await registration.showNotification("Srdíčková pošta ♡", {
-      body: "Čeká na tebe nový vzkaz.",
+    await registration.showNotification("přečti si mě", {
+      body: "hned.",
       icon: `${import.meta.env.BASE_URL}icon-192.png`,
       tag: payload.data?.tag || "daily-love",
       data: { url: registration.scope },
