@@ -42,10 +42,21 @@ async function main() {
     return;
   }
   if (!check.successCount) throw new Error();
-  const delay = 120_000;
-  console.log("Odeslání za dvě minuty v", new Date(Date.now() + delay).toLocaleTimeString("cs-CZ", { timeZone: "Europe/Prague" }));
-  await wait(delay);
+  stage = "nastavení času odeslání";
+  const at = process.argv[3];
+  const sendAt = new Date(Date.now() + 120_000);
+  if (at !== undefined) {
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(at)) throw new Error();
+    process.env.TZ = "Europe/Prague";
+    sendAt.setTime(Date.now());
+    const [hour, minute] = at.split(":").map(Number);
+    sendAt.setHours(hour, minute, 0, 0);
+    if (sendAt.getTime() <= Date.now()) throw new Error();
+  }
+  console.log("Odeslání v", sendAt.toLocaleTimeString("cs-CZ", { timeZone: "Europe/Prague" }));
+  await wait(sendAt.getTime() - Date.now());
   stage = "odesílání testu";
+  console.log("Odesílám", new Date().toLocaleTimeString("cs-CZ", { timeZone: "Europe/Prague" }));
   const result = await messaging.sendEachForMulticast(payload);
   console.log("FCM přijalo:", result.successCount, "selhalo:", result.failureCount);
   result.responses.forEach((r, i) => {
