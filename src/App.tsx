@@ -129,6 +129,27 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(Boolean(db));
   const [comment, setComment] = useState("");
+  const [name, setName] = useState(() => {
+    try {
+      return localStorage.getItem("love-comment-name") ?? "";
+    } catch {
+      return "";
+    }
+  });
+  const [storageError, setStorageError] = useState(false);
+  function updateName(value: string) {
+    setName(value);
+    try {
+      if (value.trim()) localStorage.setItem("love-comment-name", value.trim());
+      else localStorage.removeItem("love-comment-name");
+      setStorageError(false);
+    } catch {
+      setStorageError(true);
+    }
+  }
+  const author = clean(name);
+  const prefix = author ? `${author}: ` : "";
+  const commentLimit = 280 - prefix.length;
   const demo = !db;
   useEffect(() => {
     localStorage.removeItem("love-private-key");
@@ -268,8 +289,9 @@ export default function App() {
   }
   async function addComment(e: React.FormEvent) {
     e.preventDefault();
-    const text = clean(comment);
-    if (!text || !current || text.length > 280) return;
+    const body = clean(comment);
+    const text = prefix + body;
+    if (!body || !current || text.length > 280) return;
     await run(async () => {
       const payload = {
         message_id: current.id,
@@ -303,7 +325,7 @@ export default function App() {
     await run(async () => {
       const { enableNotifications } = await import("./notifications");
       await enableNotifications();
-      setNotice("Hotovo! Nové vzkazy se připomenou i na telefonu.");
+      setNotice("ok, můžeme začít regulovat ceny nájmů a možný počet vlastněných nemovitostí");
     });
   }
   return (
@@ -347,29 +369,6 @@ export default function App() {
                     </div>
                     <article className="letter" aria-labelledby="letter-title">
                       <PixelPothos />
-                      <div className="window-titlebar">
-                        <svg className="mail-icon" viewBox="0 0 24 20" aria-hidden="true" shapeRendering="crispEdges">
-                          <path fill="#fff5dd" stroke="#693f53" strokeWidth="2" d="M1 3h22v16H1z" />
-                          <path fill="none" stroke="#ad6686" strokeWidth="2" d="m2 4 10 8L22 4M2 18l7-7m13 7-7-7" />
-                          <path fill="#d16d98" d="M9 5h2v1h2V5h2v3h-1v1h-1v1h-2V9h-1V8H9z" />
-                        </svg>
-                        <span>vzkaz.txt</span>
-                        <span className="window-decoration" aria-hidden="true">
-                          <svg className="corner-heart" viewBox="0 0 24 28" focusable="false">
-                            <ellipse cx="12" cy="25" rx="6" ry="1" fill="#a7728b" opacity=".4">
-                              <animate attributeName="rx" values="6;3;6" dur="1.4s" repeatCount="indefinite" />
-                            </ellipse>
-                            <g className="bouncing-heart">
-                              <animateTransform attributeName="transform" type="translate"
-                                values="4 10;4 3;4 10" dur="1.4s"
-                                calcMode="spline" keyTimes="0;.5;1"
-                                keySplines=".4 0 .6 1;.4 0 .6 1" repeatCount="indefinite" />
-                              <path fill="#a34e77" d="M2 0h4v1h1v1h2V1h1V0h4v1h1v1h1v5h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H9v1H7v-1H6v-1H5v-1H4v-1H3V9H2V8H1V7H0V2h1V1h1z" />
-                              <path fill="#ffe9f0" d="M3 2h3v2H3z" />
-                            </g>
-                          </svg>
-                        </span>
-                      </div>
                       <span
                         className="pixel-corner top-left"
                         aria-hidden="true"
@@ -410,7 +409,6 @@ export default function App() {
                       </div>
                     </article>
                     <section className="comments" aria-label="Komentáře">
-                      <div className="reply-title"><PixelHeart small /><span>odpověď</span></div>
                       {currentComments.length > 0 &&
                         currentComments.map((c) => (
                           <div className="comment" key={c.id}>
@@ -427,20 +425,20 @@ export default function App() {
                           aria-label="Komentář"
                           placeholder="napiš mi taky něco :)"
                           value={comment}
-                          maxLength={280}
+                          maxLength={commentLimit}
                           onChange={(e) => setComment(e.target.value)}
                           required
                         />
                         <button
                           aria-label="Odeslat komentář"
-                          disabled={busy || !comment.trim()}
+                          disabled={busy || !comment.trim() || comment.length > commentLimit}
                         >
                           <PixelIcon kind="send" />
                         </button>
                       </form>
-                      {comment.length > 240 && (
+                      {comment.length > commentLimit - 40 && (
                         <span className="private-note">
-                          {comment.length} / 280
+                          {comment.length} / {commentLimit}
                         </span>
                       )}
                     </section>
@@ -449,8 +447,7 @@ export default function App() {
                   <div className="empty panel waiting-letter">
                     <PixelPothos />
                     <Mail />
-                    <h2>První radost je teprve na cestě</h2>
-                    <p>Až přijde jeho den, najdeš ho právě tady.</p>
+                    <h2>{"{letter.text}"}</h2>
                   </div>
                 )}
               </section>
@@ -493,6 +490,21 @@ export default function App() {
               <X />
             </button>
             <PixelHeart small />
+            <label className="comment-name">
+              Jméno u komentářů
+              <input
+                placeholder="Bez jména"
+                maxLength={32}
+                value={name}
+                onChange={(e) => updateName(e.target.value)}
+              />
+            </label>
+            <p className="setting-note">
+              {storageError
+                ? "Jméno se nepodařilo uložit do prohlížeče."
+                : "Jméno se automaticky ukládá v tomto prohlížeči."}
+              {" "}Uvidí ho všichni u tvých nových komentářů.
+            </p>
             <h3>můžeš si mě přidat na plochu ;)</h3>
             <p>
               v prohlížeči vyber - „Přidat na plochu“ nebo „Nainstalovat aplikaci“.
