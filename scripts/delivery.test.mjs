@@ -17,7 +17,9 @@ test("Prague window follows summer/winter and includes exact boundaries", () => 
     [10, 17, false],
     [19, 0, true],
     [19, 59, true],
-    [20, 0, false],
+    [20, 0, true],
+    [23, 22, true],
+    [23, 59, true],
     [0, 0, false],
   ])
     assert.equal(inDeliveryWindow({ hour, minute }), expected);

@@ -24,4 +24,4 @@ Datum zveřejnění je zobrazené nad vzkazem včetně roku. Není to potvrzení
 
 Vyplněné CSV obsahuje soukromé texty; nepublikuj je do veřejného repozitáře. Po nastavení ověř dva běhy jobu v jednom dni: musí vrátit stejný vzkaz a stejné datum. Další den má být vybraný jiný dosud nepoužitý řádek. Zkontroluj také, že účet příjemce nemůže načíst řádky s NULL ani s budoucím datem.
 
-Pro přístup přes soukromé odkazy a upozornění Firebase postupuj podle aktuálního README. Pokud už máš vzkazy importované, použij migraci `20261117_private_links_fcm.sql`; data znovu neimportuj. SMTP ani Auth účty nejsou potřeba. Další pokusy v 19:15, 19:30 a 19:45 vynechají zařízení, u kterých už je odeslání zaznamenané.
+Pro přístup přes soukromé odkazy a upozornění Firebase postupuj podle aktuálního README. Pokud už máš vzkazy importované, použij migraci `20261117_private_links_fcm.sql`; data znovu neimportuj. SMTP ani Auth účty nejsou potřeba. Zpožděný běh může odesílat do 23:59 pražského času. Další pokusy v 19:15, 19:30, 19:45 a každou hodinu od 20:17 do 23:17 vynechají zařízení, u kterých už je odeslání zaznamenané.
