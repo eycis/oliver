@@ -2,21 +2,21 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { pragueClock, inDeliveryWindow, deliverMessages } from "./delivery.mjs";
 test("Prague window follows summer/winter and includes exact boundaries", () => {
-  assert.deepEqual(pragueClock(new Date("2026-07-01T17:00:00Z")), {
+  assert.deepEqual(pragueClock(new Date("2026-07-01T18:00:00Z")), {
     date: "2026-07-01",
-    hour: 19,
+    hour: 20,
     minute: 0,
   });
-  assert.deepEqual(pragueClock(new Date("2026-12-01T18:00:00Z")), {
+  assert.deepEqual(pragueClock(new Date("2026-12-01T19:00:00Z")), {
     date: "2026-12-01",
-    hour: 19,
+    hour: 20,
     minute: 0,
   });
   for (const [hour, minute, expected] of [
     [18, 59, false],
     [10, 17, false],
-    [19, 0, true],
-    [19, 59, true],
+    [19, 0, false],
+    [19, 59, false],
     [20, 0, true],
     [23, 22, true],
     [23, 59, true],

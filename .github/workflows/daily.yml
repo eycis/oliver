@@ -1,9 +1,9 @@
 name: Daily love letter
 on:
   schedule:
-    - cron: "0,15,30,45 19 * * *"
+    - cron: "0,15,30,45 20 * * *"
       timezone: "Europe/Prague"
-    - cron: "17 20-23 * * *"
+    - cron: "17 21-23 * * *"
       timezone: "Europe/Prague"
   workflow_dispatch:
 permissions:

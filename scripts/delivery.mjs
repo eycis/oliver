@@ -19,7 +19,7 @@ export function pragueClock(now = new Date()) {
   };
 }
 export function inDeliveryWindow({ hour }) {
-  return hour >= 19 && hour < 24;
+  return hour >= 20 && hour < 24;
 }
 export async function deliverMessages({
   db,
