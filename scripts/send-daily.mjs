@@ -1,12 +1,17 @@
+import { setTimeout as wait } from "node:timers/promises";
 import { createClient } from "@supabase/supabase-js";
 import { initializeApp, cert } from "firebase-admin/app";
 import { getMessaging } from "firebase-admin/messaging";
-import { pragueClock, inDeliveryWindow, deliverMessages } from "./delivery.mjs";
+import { deliveryDelay, pragueClock, inDeliveryWindow, deliverMessages } from "./delivery.mjs";
 let stage = "checking required secrets";
 async function main() {
   const force = process.env.FORCE_SEND === "1";
+  if (!force && process.env.GITHUB_EVENT_NAME === "schedule") {
+    const delay = deliveryDelay(new Date());
+    if (delay && delay <= 120000) await wait(delay);
+  }
   if (!force && !inDeliveryWindow(pragueClock())) {
-    console.log("Outside 20:00–23:59 Europe/Prague.");
+    console.log("Outside 19:50–23:59 Europe/Prague.");
     return;
   }
   for (const name of [
@@ -42,7 +47,9 @@ async function main() {
     await db.rpc("pick_daily_message", { p_force: force }),
   );
   if (!messages.length) {
-    console.log("No unused messages remain.");
+    console.error("::error::No unused messages remain.");
+    process.exitCode = 1;
+    return;
     return;
   }
   stage = "loading registered devices from Supabase";
@@ -51,6 +58,11 @@ async function main() {
       .from("fcm_tokens")
       .select("id,token"),
   );
+  if (!tokens.length) {
+    console.error("::error::No registered devices.");
+    process.exitCode = 1;
+    return;
+  }
   stage = "sending Firebase notifications";
   const { sent, failed } = await deliverMessages({
     db,

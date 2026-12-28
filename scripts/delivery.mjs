@@ -18,8 +18,22 @@ export function pragueClock(now = new Date()) {
     minute: Number(parts.minute),
   };
 }
-export function inDeliveryWindow({ hour }) {
-  return hour >= 20 && hour < 24;
+const target = 19 * 60 + 50;
+export function inDeliveryWindow({ hour, minute }) {
+  return hour * 60 + minute >= target && hour < 24;
+}
+
+// Prague's UTC offset is constant throughout the evening, even on DST days.
+export function deliveryDelay(now) {
+  const { hour, minute } = pragueClock(now);
+  if (hour < 17) return null;
+  return Math.max(0, (target - hour * 60 - minute) * 60000
+    - now.getUTCSeconds() * 1000 - now.getUTCMilliseconds());
+}
+
+export function preparationDelay(now) {
+  const delay = deliveryDelay(now);
+  return delay === null ? null : Math.max(0, delay - 120000);
 }
 export async function deliverMessages({
   db,

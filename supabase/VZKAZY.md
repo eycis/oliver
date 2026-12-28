@@ -18,10 +18,10 @@ CSV exportuj v UTF-8 s čárkou jako oddělovačem. Uvozovky uvnitř hodnot se z
 
 ## Jak to funguje
 
-Job naplánovaný na 20:00 českého času zavolá databázovou funkci `pick_daily_message`. Pokud už pro dnešek existuje vzkaz, použije jej. Jinak náhodně vybere jeden řádek s `delivery_date IS NULL` a atomicky mu zapíše dnešní datum. Opakované i souběžné spuštění tedy nezvolí další vzkaz. Každý telefon vidí stejný výběr.
+GitHub Actions zahájí přípravu v 17:43 a má záložní starty v 18:43, 19:23 a 19:50 pražského času. Příprava čeká do 19:48, aby zbývaly dvě minuty na instalaci závislostí. Odesílací job nejdříve v 19:50 zavolá databázovou funkci `pick_daily_message`. Pokud už pro dnešek existuje vzkaz, použije jej. Jinak náhodně vybere jeden řádek s `delivery_date IS NULL` a atomicky mu zapíše dnešní datum. Opakované i souběžné spuštění tedy nezvolí další vzkaz. Každý telefon vidí stejný výběr.
 
 Datum zveřejnění je zobrazené nad vzkazem včetně roku. Není to potvrzení přečtení ani doručení oznámení. Při neúspěšném push se výběr nemění a další job zkouší oznámení znovu. Pokud je zásoba prázdná, nic se neposílá a aplikace nechá poslední zveřejněný vzkaz. Ruční spuštění vždy přeskočí kontrolu času a odešle oznámení znovu i při opakovaném testu dnešního vzkazu. Lokální ukázka náhodný serverový výběr nesimuluje.
 
 Vyplněné CSV obsahuje soukromé texty; nepublikuj je do veřejného repozitáře. Po nastavení ověř dva běhy jobu v jednom dni: musí vrátit stejný vzkaz a stejné datum. Další den má být vybraný jiný dosud nepoužitý řádek. Zkontroluj také, že účet příjemce nemůže načíst řádky s NULL ani s budoucím datem.
 
-Pro přístup přes soukromé odkazy a upozornění Firebase postupuj podle aktuálního README. Pokud už máš vzkazy importované, použij migraci `20261117_private_links_fcm.sql`; data znovu neimportuj. SMTP ani Auth účty nejsou potřeba. Zpožděný běh může odesílat do 23:59 pražského času. Další pokusy v 20:15, 20:30, 20:45 a každou hodinu od 21:17 do 23:17 vynechají zařízení, u kterých už je odeslání zaznamenané.
+Pro přístup přes soukromé odkazy a upozornění Firebase postupuj podle aktuálního README. Pokud už máš vzkazy importované, použij migraci `20261117_private_links_fcm.sql`; data znovu neimportuj. SMTP ani Auth účty nejsou potřeba. Zpožděný běh může odesílat do 23:59 pražského času. Další pokusy v 11. a 37. minutě každé hodiny od 20 do 23 vynechají zařízení s uloženým záznamem o odeslání. GitHub může běhy zpozdit nebo vynechat.

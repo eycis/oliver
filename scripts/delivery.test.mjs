@@ -1,28 +1,39 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { pragueClock, inDeliveryWindow, deliverMessages } from "./delivery.mjs";
+import { deliveryDelay, preparationDelay, pragueClock, inDeliveryWindow, deliverMessages } from "./delivery.mjs";
 test("Prague window follows summer/winter and includes exact boundaries", () => {
-  assert.deepEqual(pragueClock(new Date("2026-07-01T18:00:00Z")), {
+  assert.deepEqual(pragueClock(new Date("2026-07-01T17:50:00Z")), {
     date: "2026-07-01",
-    hour: 20,
-    minute: 0,
+    hour: 19,
+    minute: 50,
   });
-  assert.deepEqual(pragueClock(new Date("2026-12-01T19:00:00Z")), {
+  assert.deepEqual(pragueClock(new Date("2026-12-01T18:50:00Z")), {
     date: "2026-12-01",
-    hour: 20,
-    minute: 0,
+    hour: 19,
+    minute: 50,
   });
   for (const [hour, minute, expected] of [
     [18, 59, false],
     [10, 17, false],
     [19, 0, false],
-    [19, 59, false],
+    [19, 49, false],
+    [19, 50, true],
     [20, 0, true],
     [23, 22, true],
     [23, 59, true],
     [0, 0, false],
   ])
     assert.equal(inDeliveryWindow({ hour, minute }), expected);
+});
+test("prepare early, send at 19:50 or immediately if late, skip after midnight", () => {
+  for (const date of ["2026-03-29T17:50:00Z", "2026-10-25T18:50:00Z"]) {
+    const at = Date.parse(date);
+    assert.equal(preparationDelay(new Date(at - 127 * 60000)), 125 * 60000);
+    assert.equal(deliveryDelay(new Date(at - 1234)), 1234);
+    assert.equal(deliveryDelay(new Date(at)), 0);
+    assert.equal(preparationDelay(new Date(at + 3 * 3600000)), 0);
+    assert.equal(deliveryDelay(new Date(at + 250 * 60000)), null);
+  }
 });
 function fakeDatabase() {
   const deliveries = new Set(),
