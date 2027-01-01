@@ -1,34 +1,15 @@
 name: Daily love letter
 on:
   schedule:
-    - cron: "43 17,18 * * *"
+    - cron: "50 19 * * *"
       timezone: "Europe/Prague"
-    - cron: "23,50 19 * * *"
-      timezone: "Europe/Prague"
-    - cron: "11,37 20-23 * * *"
+    - cron: "5,20,35,50 20-23 * * *"
       timezone: "Europe/Prague"
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  prepare:
-    if: github.event_name == 'schedule'
-    runs-on: ubuntu-latest
-    concurrency:
-      group: daily-love-preparation
-      cancel-in-progress: false
-    timeout-minutes: 180
-    outputs:
-      ready: ${{ steps.wait.outputs.ready }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - id: wait
-        run: node scripts/wait-daily.mjs
   deliver:
-    needs: prepare
-    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || needs.prepare.outputs.ready == 'true') }}
     concurrency:
       group: daily-love-delivery
       cancel-in-progress: false

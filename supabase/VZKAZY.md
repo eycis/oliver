@@ -18,7 +18,7 @@ CSV exportuj v UTF-8 s čárkou jako oddělovačem. Uvozovky uvnitř hodnot se z
 
 ## Jak to funguje
 
-GitHub Actions zahájí přípravu v 17:43 a má záložní starty v 18:43, 19:23 a 19:50 pražského času. Příprava čeká do 19:48, aby zbývaly dvě minuty na instalaci závislostí. Odesílací job nejdříve v 19:50 zavolá databázovou funkci `pick_daily_message`. Pokud už pro dnešek existuje vzkaz, použije jej. Jinak náhodně vybere jeden řádek s `delivery_date IS NULL` a atomicky mu zapíše dnešní datum. Opakované i souběžné spuštění tedy nezvolí další vzkaz. Každý telefon vidí stejný výběr.
+GitHub Actions plánuje jeden odesílací job každých 15 minut od 19:50 do 23:50 pražského času. Skutečný start se může opozdit. Mimo okno 19:50–23:59 se automatické doručení přeskočí. V tomto okně job po instalaci závislostí zavolá databázovou funkci `pick_daily_message`. Pokud už pro dnešek existuje vzkaz, použije jej. Jinak náhodně vybere jeden řádek s `delivery_date IS NULL` a atomicky mu zapíše dnešní datum. Opakované i souběžné spuštění tedy nezvolí další vzkaz. Každý telefon vidí stejný výběr.
 
 Datum zveřejnění je zobrazené nad vzkazem včetně roku. Není to potvrzení přečtení ani doručení oznámení. Při neúspěšném push se výběr nemění a další job zkouší oznámení znovu. Pokud je zásoba prázdná, nic se neposílá a aplikace nechá poslední zveřejněný vzkaz. Ruční spuštění vždy přeskočí kontrolu času a odešle oznámení znovu i při opakovaném testu dnešního vzkazu. Lokální ukázka náhodný serverový výběr nesimuluje.
 

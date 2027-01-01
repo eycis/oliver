@@ -1,15 +1,10 @@
-import { setTimeout as wait } from "node:timers/promises";
 import { createClient } from "@supabase/supabase-js";
 import { initializeApp, cert } from "firebase-admin/app";
 import { getMessaging } from "firebase-admin/messaging";
-import { deliveryDelay, pragueClock, inDeliveryWindow, deliverMessages } from "./delivery.mjs";
+import { pragueClock, inDeliveryWindow, deliverMessages } from "./delivery.mjs";
 let stage = "checking required secrets";
 async function main() {
   const force = process.env.FORCE_SEND === "1";
-  if (!force && process.env.GITHUB_EVENT_NAME === "schedule") {
-    const delay = deliveryDelay(new Date());
-    if (delay && delay <= 120000) await wait(delay);
-  }
   if (!force && !inDeliveryWindow(pragueClock())) {
     console.log("Outside 19:50–23:59 Europe/Prague.");
     return;
